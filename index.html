@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Aria — Harsha's Command Center</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#faf9f7;--white:#fff;--s1:#f5f3ef;--s2:#eceae4;--s3:#e0ddd6;
+  --ink:#1c1917;--ink2:#57534e;--ink3:#a8a29e;--bd:#e7e5e0;--bd2:#d6d3cc;
+  --rose-bg:#fdf2f8;--rose-ink:#9d174d;--rose-bd:#fbcfe8;
+  --peach-bg:#fff7ed;--peach-ink:#9a3412;--peach-bd:#fed7aa;
+  --sky-bg:#eff6ff;--sky-ink:#1e40af;--sky-bd:#bfdbfe;
+  --mint-bg:#f0fdf4;--mint-ink:#065f46;--mint-bd:#a7f3d0;
+  --lav-bg:#f5f3ff;--lav-ink:#4c1d95;--lav-bd:#ddd6fe;--lav:#c4b5fd;--lilac:#e9d5ff;
+  --but-bg:#fffbeb;--but-ink:#78350f;--but-bd:#fcd34d;
+  --chart1:#a78bfa;--chart2:#67e8f9;--chart3:#f9a8d4;--chart4:#86efac;--chart5:#fcd34d;--chart6:#fb923c;
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+.shell{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
+
+/* ── Sidebar ── */
+.sb{background:var(--white);border-right:1px solid var(--bd);display:flex;flex-direction:column}
+.sb-logo{padding:16px 14px 12px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:9px}
+.gem{width:32px;height:32px;border-radius:10px;background:var(--lav);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gem svg{width:15px;height:15px}
+.logo-name{font-size:15px;font-weight:600;letter-spacing:-.3px}
+.logo-sub{font-size:10px;color:var(--ink3);display:flex;align-items:center;gap:4px;margin-top:1px}
+.pip{width:5px;height:5px;border-radius:50%;background:#34d399;animation:pip 2s infinite;flex-shrink:0}
+@keyframes pip{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Profile strip */
+.profile-strip{padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--lav-bg)}
+.ps-name{font-size:12px;font-weight:600;color:var(--lav-ink)}
+.ps-role{font-size:10px;color:var(--lav-ink);opacity:.75;margin-top:1px}
+.ps-kpis{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.ps-kpi{font-size:9px;font-weight:500;padding:2px 7px;border-radius:10px;background:var(--white);border:1px solid var(--lav-bd);color:var(--lav-ink)}
+
+.sb-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:10px 12px;border-bottom:1px solid var(--bd)}
+.sc{border-radius:8px;padding:8px 10px;border:1px solid}
+.sc.r{background:var(--rose-bg);border-color:var(--rose-bd)}.sc.s{background:var(--sky-bg);border-color:var(--sky-bd)}
+.sc.m{background:var(--mint-bg);border-color:var(--mint-bd)}.sc.b{background:var(--but-bg);border-color:var(--but-bd)}
+.sc-n{font-size:18px;font-weight:600;line-height:1}
+.sc-n.r{color:var(--rose-ink)}.sc-n.s{color:var(--sky-ink)}.sc-n.m{color:var(--mint-ink)}.sc-n.b{color:var(--but-ink)}
+.sc-l{font-size:9px;color:var(--ink3);margin-top:2px}
+
+.sb-filt{display:flex;gap:3px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--bd)}
+.fp{padding:3px 8px;font-size:10px;font-weight:500;border-radius:13px;border:1px solid var(--bd2);background:transparent;color:var(--ink3);cursor:pointer;transition:all .1s}
+.fp.on{background:var(--lav-bg);border-color:var(--lav);color:var(--lav-ink)}
+
+.sb-lbl{font-size:9px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--ink3);padding:8px 14px 3px}
+.sb-list{flex:1;overflow-y:auto;padding:0 6px 6px}
+.sb-list::-webkit-scrollbar{width:3px}
+.sb-list::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px}
+.g-hdr{font-size:9px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;padding:6px 8px 2px;display:flex;align-items:center;gap:4px;color:var(--ink3)}
+.g-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.ti{display:flex;align-items:flex-start;gap:7px;padding:6px 7px;border-radius:7px;cursor:pointer;transition:background .1s}
+.ti:hover{background:var(--s1)}.ti.done{opacity:.3}.ti.hl{border-left:2px solid var(--lav);padding-left:5px;border-radius:0 7px 7px 0}
+input[type=checkbox]{width:13px;height:13px;margin-top:1px;accent-color:#7c3aed;flex-shrink:0;cursor:pointer}
+.tb{flex:1;min-width:0}
+.tt{font-size:11px;font-weight:500;color:var(--ink);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ti.done .tt{text-decoration:line-through;color:var(--ink3)}
+.tm{display:flex;gap:3px;margin-top:2px;flex-wrap:wrap}
+.bx{font-size:9px;font-weight:500;padding:1px 5px;border-radius:3px}
+.t-why{font-size:9px;color:#7c3aed;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:italic}
+.kpi-tag{font-size:9px;font-weight:600;color:var(--mint-ink);margin-top:1px}
+.del-s{opacity:0;background:none;border:none;cursor:pointer;color:var(--ink3);font-size:13px;padding:0;flex-shrink:0;transition:opacity .1s;line-height:1}
+.ti:hover .del-s{opacity:1}
+
+.sb-bot{padding:10px 12px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:6px}
+.add-row{display:flex;gap:5px}
+.add-inp{flex:1;padding:6px 9px;font-size:11px;background:var(--s1);border:1px solid var(--bd);border-radius:7px;color:var(--ink);outline:none}
+.add-inp:focus{border-color:var(--lav)}.add-inp::placeholder{color:var(--ink3)}
+.sync-btn{width:100%;padding:7px;font-size:11px;font-weight:600;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;background:var(--lav-bg);border:1px solid var(--lav);color:var(--lav-ink);transition:all .15s}
+.sync-btn:hover{background:var(--lilac)}.sync-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── Main ── */
+.main{display:flex;flex-direction:column;overflow:hidden}
+.m-hdr{padding:13px 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;background:var(--white);flex-shrink:0}
+.m-title{font-size:15px;font-weight:600;letter-spacing:-.2px}
+.m-sub{font-size:11px;color:var(--ink3);margin-top:1px}
+.hbtns{display:flex;gap:5px}
+.hbtn{padding:5px 12px;font-size:11px;font-weight:500;border-radius:7px;cursor:pointer;border:1px solid var(--bd2);background:var(--white);color:var(--ink2);transition:all .15s}
+.hbtn:hover{border-color:var(--lav);color:var(--lav-ink)}
+.hbtn.pri{background:var(--lav-bg);border-color:var(--lav);color:var(--lav-ink)}
+
+.qbar{display:flex;gap:5px;padding:8px 20px;border-bottom:1px solid var(--bd);overflow-x:auto;flex-shrink:0;background:var(--white)}
+.qbar::-webkit-scrollbar{height:0}
+.qc{padding:4px 11px;font-size:10px;font-weight:500;border-radius:13px;border:1px solid var(--bd);background:var(--s1);color:var(--ink2);cursor:pointer;white-space:nowrap;transition:all .1s;flex-shrink:0}
+.qc:hover{border-color:var(--lav);color:var(--lav-ink);background:var(--lav-bg)}
+
+.content{flex:1;overflow-y:auto;padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px}
+.full{grid-column:1/-1}
+
+/* API key banner */
+.api-banner{background:var(--sky-bg);border:1px solid var(--sky-bd);border-radius:11px;padding:12px 16px;font-size:12px;color:var(--sky-ink);grid-column:1/-1}
+.api-banner strong{display:block;font-size:13px;font-weight:600;margin-bottom:3px}
+.api-row{display:flex;gap:7px;margin-top:7px}
+.api-inp{flex:1;padding:7px 10px;font-size:11px;background:var(--white);border:1px solid var(--sky-bd);border-radius:7px;color:var(--sky-ink);outline:none;font-family:monospace}
+
+/* AI Briefing */
+.ai-card{background:var(--lav-bg);border:1px solid var(--lav-bd);border-radius:13px;padding:14px 16px}
+.ai-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ai-gem{width:22px;height:22px;border-radius:6px;background:var(--lav);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ai-gem svg{width:12px;height:12px}
+.ai-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--lav-ink)}
+.ai-rbtn{margin-left:auto;background:none;border:none;cursor:pointer;font-size:10px;color:var(--lav-ink);opacity:.6;padding:2px 6px;border-radius:4px}
+.ai-rbtn:hover{opacity:1;background:var(--lilac)}
+.ai-text{font-size:12px;color:var(--ink);line-height:1.8}
+.ai-text strong{color:var(--lav-ink);font-weight:500}
+.ai-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid var(--lav-bd);display:none}
+.aic{padding:3px 9px;font-size:10px;font-weight:500;border-radius:12px;border:1px solid var(--lav-bd);color:var(--lav-ink);background:var(--white);cursor:pointer;transition:all .1s}
+.aic:hover{background:var(--lilac)}
+
+/* Cards */
+.card{background:var(--white);border:1px solid var(--bd);border-radius:13px;overflow:hidden}
+.c-hdr{padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:7px}
+.c-ico{width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.c-ico svg{width:11px;height:11px}
+.c-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink2)}
+.c-meta{margin-left:auto;font-size:10px;color:var(--ink3)}
+.chart-wrap{position:relative;width:100%}
+
+/* KPI bar */
+.kpi-bar{padding:10px 14px}
+.kpi-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bd)}
+.kpi-row:last-child{border-bottom:none}
+.kpi-name{font-size:10px;color:var(--ink);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpi-track{width:80px;height:5px;background:var(--s2);border-radius:3px;overflow:hidden;flex-shrink:0}
+.kpi-fill{height:100%;border-radius:3px;transition:width .5s ease}
+.kpi-count{font-size:10px;color:var(--ink3);min-width:20px;text-align:right}
+
+/* Focus intel */
+.focus-card{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.fi-row{display:flex;align-items:flex-start;gap:8px;padding:8px;border-radius:8px;background:var(--s1)}
+.fi-ico{width:18px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:10px}
+.fi-text{font-size:11px;color:var(--ink);line-height:1.5}
+.fi-text strong{font-weight:600;color:var(--ink)}
+
+/* Tasks */
+.tp-g{font-size:9px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:8px 14px 3px;background:var(--s1);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:5px;color:var(--ink3)}
+.tp-row{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd);transition:background .1s;position:relative}
+.tp-row:last-child{border-bottom:none}.tp-row:hover{background:var(--s1)}
+.tp-row.done{opacity:.3}.tp-row.hl{border-left:2px solid var(--lav);padding-left:12px;border-radius:0}
+.tp-cb{width:14px;height:14px;margin-top:2px;accent-color:#7c3aed;flex-shrink:0;cursor:pointer}
+.tp-b{flex:1;min-width:0}
+.tp-title{font-size:12px;font-weight:500;color:var(--ink);line-height:1.4}
+.tp-row.done .tp-title{text-decoration:line-through;color:var(--ink3)}
+.tp-detail{font-size:10px;color:var(--ink3);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp-meta{display:flex;gap:4px;align-items:center;margin-top:4px;flex-wrap:wrap}
+.tp-kpi{font-size:9px;font-weight:600;color:var(--mint-ink);background:var(--mint-bg);border:1px solid var(--mint-bd);padding:1px 6px;border-radius:3px;margin-top:3px}
+.tp-why{font-size:10px;color:#7c3aed;margin-top:2px;font-style:italic}
+.tp-del{opacity:0;background:none;border:none;cursor:pointer;color:var(--ink3);font-size:15px;padding:0 2px;flex-shrink:0;transition:opacity .1s;line-height:1}
+.tp-row:hover .tp-del{opacity:.6}.tp-del:hover{opacity:1!important;color:#e11d48}
+.delegate-tag{font-size:9px;color:var(--peach-ink);background:var(--peach-bg);border:1px solid var(--peach-bd);padding:1px 5px;border-radius:3px;margin-left:4px}
+
+/* Chat */
+.chat-msgs{padding:12px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}
+.chat-msgs::-webkit-scrollbar{width:2px}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--s3)}
+.cm{font-size:12px;line-height:1.65;padding:8px 11px;border-radius:10px;max-width:92%}
+.cm.aria{background:var(--s1);color:var(--ink);border-radius:10px 10px 10px 2px;align-self:flex-start;border:1px solid var(--bd)}
+.cm.user{background:var(--lav);color:var(--lav-ink);border-radius:10px 10px 2px 10px;align-self:flex-end;font-weight:500}
+.cm.typing{display:flex;gap:3px;align-items:center;background:var(--s1);border:1px solid var(--bd);align-self:flex-start;border-radius:10px 10px 10px 2px;width:44px;justify-content:center}
+.cm.typing span{width:5px;height:5px;border-radius:50%;background:var(--ink3);animation:td 1.2s infinite}
+.cm.typing span:nth-child(2){animation-delay:.2s}.cm.typing span:nth-child(3){animation-delay:.4s}
+@keyframes td{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-3px)}}
+.chat-irow{display:flex;gap:7px;padding:9px 12px;border-top:1px solid var(--bd)}
+.c-inp{flex:1;padding:7px 11px;font-size:12px;background:var(--s1);border:1px solid var(--bd);border-radius:8px;color:var(--ink);outline:none;font-family:inherit}
+.c-inp:focus{border-color:var(--lav)}.c-inp::placeholder{color:var(--ink3)}
+.c-send{width:30px;height:30px;border-radius:8px;background:var(--lav);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.c-send:hover{opacity:.8}.c-send svg{width:13px;height:13px}
+
+/* Slack */
+.sl-hdr{padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.sl-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.sl-pill{font-size:9px;font-weight:600;padding:2px 6px;border-radius:9px;background:var(--lav-bg);color:var(--lav-ink);border:1px solid var(--lav-bd)}
+.sl-body{padding:12px 14px}
+.sl-grid{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}
+.sl-fields{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+.sta{width:100%;padding:8px 10px;font-size:11px;background:var(--s1);border:1px solid var(--bd);border-radius:7px;color:var(--ink);outline:none;resize:none;line-height:1.5;font-family:inherit}
+.sta:focus,.sf:focus{border-color:var(--lav)}
+.sta::placeholder,.sf::placeholder{color:var(--ink3)}
+.sf{padding:6px 9px;font-size:11px;background:var(--s1);border:1px solid var(--bd);border-radius:7px;color:var(--ink);outline:none;width:100%}
+.pbtn{padding:8px 12px;font-size:11px;font-weight:600;cursor:pointer;background:var(--lav-bg);border:1px solid var(--lav);border-radius:7px;color:var(--lav-ink);white-space:nowrap;align-self:end;transition:all .15s}
+.pbtn:hover{background:var(--lilac)}
+
+/* Misc */
+.spin{display:inline-block;width:10px;height:10px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+select{padding:5px 7px;font-size:10px;background:var(--s1);border:1px solid var(--bd);border-radius:6px;color:var(--ink);outline:none;cursor:pointer}
+
+.bp-urgent{background:var(--rose-bg);color:var(--rose-ink);border:1px solid var(--rose-bd)}
+.bp-high{background:var(--peach-bg);color:var(--peach-ink);border:1px solid var(--peach-bd)}
+.bp-medium{background:var(--sky-bg);color:var(--sky-ink);border:1px solid var(--sky-bd)}
+.bp-low{background:var(--mint-bg);color:var(--mint-ink);border:1px solid var(--mint-bd)}
+.bs-slack{background:var(--lav-bg);color:var(--lav-ink);border:1px solid var(--lav-bd)}
+.bs-linear{background:var(--mint-bg);color:var(--mint-ink);border:1px solid var(--mint-bd)}
+.bs-gmail{background:var(--rose-bg);color:var(--rose-ink);border:1px solid var(--rose-bd)}
+.bs-gcal{background:var(--sky-bg);color:var(--sky-ink);border:1px solid var(--sky-bd)}
+.bs-notion{background:var(--but-bg);color:var(--but-ink);border:1px solid var(--but-bd)}
+.bs-manual{background:var(--s1);color:var(--ink3);border:1px solid var(--bd)}
+.pdot-urgent{background:#fb7185}.pdot-high{background:#fb923c}.pdot-medium{background:#60a5fa}.pdot-low{background:#34d399}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ════ SIDEBAR ════ -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="gem"><svg viewBox="0 0 24 24" fill="#7c3aed"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+    <div>
+      <div class="logo-name">Aria</div>
+      <div class="logo-sub"><span class="pip"></span><span id="ariaStatus">Harsha's chief of staff</span></div>
+    </div>
+  </div>
+
+  <div class="profile-strip">
+    <div class="ps-name">Jaya Harsha Thippana</div>
+    <div class="ps-role">Staff Data Scientist · Vizit AI · Boston</div>
+    <div class="ps-kpis">
+      <span class="ps-kpi">Visual AI Platform</span>
+      <span class="ps-kpi">Revenue Influence</span>
+      <span class="ps-kpi">Churn Prevention</span>
+      <span class="ps-kpi">CIR Scaling</span>
+    </div>
+  </div>
+
+  <div class="sb-stats">
+    <div class="sc r"><div class="sc-n r" id="ss-u">0</div><div class="sc-l">Urgent</div></div>
+    <div class="sc s"><div class="sc-n s" id="ss-o">0</div><div class="sc-l">Open</div></div>
+    <div class="sc m"><div class="sc-n m" id="ss-k">0</div><div class="sc-l">KPI-linked</div></div>
+    <div class="sc b"><div class="sc-n b" id="ss-d">0</div><div class="sc-l">Done today</div></div>
+  </div>
+
+  <div class="sb-filt">
+    <button class="fp on" onclick="setF('all',this)">All</button>
+    <button class="fp" onclick="setF('linear',this)">Linear</button>
+    <button class="fp" onclick="setF('slack',this)">Slack</button>
+    <button class="fp" onclick="setF('gmail',this)">Gmail</button>
+    <button class="fp" onclick="setF('gcal',this)">Calendar</button>
+  </div>
+
+  <div class="sb-lbl">tasks</div>
+  <div class="sb-list" id="sbList"></div>
+
+  <div class="sb-bot">
+    <div class="add-row">
+      <input class="add-inp" id="addInp" placeholder="Quick add..." onkeydown="if(event.key==='Enter')addTask()"/>
+      <select id="addPri">
+        <option value="urgent">🔴</option><option value="high">🟠</option>
+        <option value="medium" selected>🔵</option><option value="low">🟢</option>
+      </select>
+    </div>
+    <button class="sync-btn" id="syncBtn" onclick="syncAll()"><span id="sIco">↻</span> Sync all sources</button>
+  </div>
+</aside>
+
+<!-- ════ MAIN ════ -->
+<main class="main">
+  <div class="m-hdr">
+    <div>
+      <div class="m-title">Harsha's Command Center</div>
+      <div class="m-sub" id="syncMeta">Staff Data Scientist · Vizit AI</div>
+    </div>
+    <div class="hbtns">
+      <button class="hbtn" onclick="toggleDone(this)">Show completed</button>
+      <button class="hbtn pri" onclick="reqBriefing()">Morning briefing</button>
+    </div>
+  </div>
+
+  <div class="qbar">
+    <button class="qc" onclick="ask('What should I focus on right now given my KPIs at Vizit?')">Focus now</button>
+    <button class="qc" onclick="ask('Which of my tasks directly impact Visual AI platform reliability or revenue?')">KPI check</button>
+    <button class="qc" onclick="ask('Am I spending too much time on work below my Staff level? What should I delegate?')">Delegate check</button>
+    <button class="qc" onclick="ask('Am I context-switching too much across projects? Give me a focused plan.')">Context check</button>
+    <button class="qc" onclick="ask('What messages or tickets should I prioritize based on sender seniority?')">Org priority</button>
+    <button class="qc" onclick="ask('How is my work tracking against my equity case KPIs this week?')">Equity KPIs</button>
+    <button class="qc" onclick="ask('Give me my EOD plan focused on highest-leverage Vizit work.')">EOD plan</button>
+  </div>
+
+  <div class="content">
+
+    <!-- API Key -->
+    <div class="api-banner" id="apiBanner">
+      <strong>Enter your OpenAI API key to activate Aria</strong>
+      Your profile is already loaded — just add your key and Aria is ready. Stored locally, sent only to OpenAI.
+      <div class="api-row">
+        <input class="api-inp" id="oaiKey" type="password" placeholder="sk-..."/>
+        <button onclick="saveKey()" class="hbtn pri" style="font-size:11px;flex-shrink:0">Activate Aria</button>
+        <button onclick="document.getElementById('apiBanner').style.display='none'" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--sky-ink)">×</button>
+      </div>
+    </div>
+
+    <!-- AI Briefing -->
+    <div class="ai-card full">
+      <div class="ai-top">
+        <div class="ai-gem"><svg viewBox="0 0 24 24" fill="#7c3aed"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+        <span class="ai-lbl">Aria's briefing for Harsha</span>
+        <button class="ai-rbtn" onclick="loadBriefing()">↻ refresh</button>
+      </div>
+      <div class="ai-text" id="aiText">Enter your OpenAI key above — Aria already knows your full profile, KPIs, and Vizit context. She'll give you a briefing tailored specifically to your Staff DS role and equity goals.</div>
+      <div class="ai-chips" id="aiChips">
+        <button class="aic" onclick="ask('What should I focus on right now?')">Focus now</button>
+        <button class="aic" onclick="ask('Which tasks match my Visual AI KPIs?')">KPI match</button>
+        <button class="aic" onclick="ask('What should I delegate?')">Delegate</button>
+        <button class="aic" onclick="ask('Am I on track for my equity goals?')">Equity check</button>
+        <button class="aic" onclick="ask('EOD plan')">EOD</button>
+      </div>
+    </div>
+
+    <!-- Charts: Donut + KPI -->
+    <div class="card">
+      <div class="c-hdr">
+        <div class="c-ico" style="background:var(--rose-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="#9d174d" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <span class="c-title">Tasks by priority</span>
+        <span class="c-meta" id="donutMeta">—</span>
+      </div>
+      <div style="padding:12px 14px">
+        <div id="donutLegend" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:11px;color:var(--ink2)"></div>
+        <div class="chart-wrap" style="height:160px"><canvas id="donutChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="c-hdr">
+        <div class="c-ico" style="background:var(--mint-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="#065f46" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <span class="c-title">Vizit KPI alignment</span>
+        <span class="c-meta" id="kpiMeta">—</span>
+      </div>
+      <div class="kpi-bar" id="kpiBar">
+        <div style="font-size:11px;color:var(--ink3);padding:6px 0">Sync tasks to see KPI alignment</div>
+      </div>
+    </div>
+
+    <!-- Productivity line -->
+    <div class="card full">
+      <div class="c-hdr">
+        <div class="c-ico" style="background:var(--sky-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="#1e40af" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/></svg></div>
+        <span class="c-title">Productivity pulse — 7 days</span>
+        <span class="c-meta" id="lineMeta">—</span>
+      </div>
+      <div style="padding:12px 14px">
+        <div style="display:flex;gap:14px;margin-bottom:8px;font-size:11px;color:var(--ink2)">
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#6ee7b7"></span>Completed</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#c4b5fd"></span>Added</span>
+        </div>
+        <div class="chart-wrap" style="height:120px"><canvas id="lineChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Focus Intelligence -->
+    <div class="card">
+      <div class="c-hdr">
+        <div class="c-ico" style="background:var(--peach-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="#9a3412" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+        <span class="c-title">Focus intelligence</span>
+      </div>
+      <div class="focus-card" id="focusCard">
+        <div class="fi-row">
+          <div class="fi-ico" style="background:var(--lav-bg)">✦</div>
+          <div class="fi-text">Sync your tasks — Aria will detect context switches, flag work below your level, and surface your highest-leverage actions for Vizit.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Source bar -->
+    <div class="card">
+      <div class="c-hdr">
+        <div class="c-ico" style="background:var(--but-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="#78350f" stroke-width="2"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg></div>
+        <span class="c-title">Tasks by source</span>
+        <span class="c-meta" id="barMeta">—</span>
+      </div>
+      <div style="padding:12px 14px">
+        <div id="barLegend" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:11px;color:var(--ink2)"></div>
+        <div class="chart-wrap" style="height:140px"><canvas id="barChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Tasks -->
+    <div class="card full">
+      <div class="c-hdr">
+        <div class="c-ico" style="background:var(--but-bg)"><svg viewBox="0 0 24 24" fill="none" stroke="#78350f" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <span class="c-title">All tasks</span>
+        <button class="hbtn" style="font-size:10px;margin-left:auto" onclick="toggleDone(this)">Show completed</button>
+      </div>
+      <div id="tPanel"><div style="padding:24px;text-align:center;font-size:12px;color:var(--ink3)">Click "Sync all sources" to load your tasks.</div></div>
+    </div>
+
+    <!-- Chat -->
+    <div class="card">
+      <div class="c-hdr">
+        <div class="c-ico" style="background:var(--lav-bg)"><svg viewBox="0 0 24 24" fill="#7c3aed"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></div>
+        <span class="c-title">Ask Aria</span>
+      </div>
+      <div class="chat-msgs" id="chatMsgs">
+        <div class="cm aria">Hey Harsha! I know your full profile — Staff DS at Vizit, leading the Visual AI platform rebuild, the Sales Intelligence tool, CIR scaling, and your equity case. I know your KPIs, your org, and what work is below your level. Ask me anything and I'll give you answers specific to your actual situation at Vizit.</div>
+      </div>
+      <div class="chat-irow">
+        <input class="c-inp" id="chatInp" placeholder="Ask anything — I know your role, KPIs, and Vizit context..." onkeydown="if(event.key==='Enter')sendChat()"/>
+        <button class="c-send" onclick="sendChat()"><svg viewBox="0 0 24 24" fill="#7c3aed"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Slack import -->
+    <div class="card">
+      <div class="sl-hdr" onclick="toggleSlack()">
+        <span class="sl-title">Import Slack message <span class="sl-pill">Org-aware priority</span></span>
+        <span id="slkTog" style="font-size:10px;color:var(--ink3)">▼</span>
+      </div>
+      <div id="slkBody" style="display:none">
+        <div class="sl-body">
+          <div class="sl-grid">
+            <div>
+              <textarea class="sta" id="slkMsg" rows="3" placeholder="Paste message — Aria knows Vizit's org. CEO/founders → Urgent, VP/Director → High, peer DS → Medium. Also detects Visual AI platform urgency."></textarea>
+              <div class="sl-fields">
+                <input class="sf" id="slkName" placeholder="Sender name"/>
+                <input class="sf" id="slkTitle" placeholder="Title (e.g. CEO, VP Sales)"/>
+                <input class="sf" id="slkChan" placeholder="#channel or DM"/>
+                <input class="sf" id="slkTeam" placeholder="Team"/>
+              </div>
+            </div>
+            <button class="pbtn" onclick="parseSlack()">✦ Parse</button>
+          </div>
+          <div style="font-size:10px;color:var(--ink3);margin-top:7px;line-height:1.7">Vizit org signals: CEO/Founder → Urgent · VP/Director → High · Visual AI mention → +priority boost · Junior DS asks → consider delegating</div>
+          <div id="slkSt" style="font-size:11px;margin-top:5px;font-weight:500"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const TK='aria_h_tasks',OK='aria_h_oai';
+const PO={urgent:0,high:1,medium:2,low:3};
+const PDOT={urgent:'#fb7185',high:'#fb923c',medium:'#60a5fa',low:'#34d399'};
+const PL={urgent:'Urgent',high:'High',medium:'Medium',low:'Low'};
+const PASTEL=['#a78bfa','#67e8f9','#f9a8d4','#86efac','#fcd34d','#fb923c'];
+const SEN={ceo:'urgent',cto:'urgent',coo:'urgent',founder:'urgent',president:'urgent','co-founder':'urgent',vp:'high',director:'high','vice president':'high',head:'high',lead:'high',manager:'high',principal:'high'};
+
+// ── HARSHA'S PROFILE (pre-loaded from documents) ──
+const PROFILE = {
+  name: "Harsha",
+  fullName: "Jaya Harsha Thippana",
+  role: "Staff Data Scientist, Ecommerce",
+  company: "Vizit AI",
+  seniority: "Staff (Principal-level scope)",
+  department: "Data Science / Core AI",
+  reportsTo: "Likely VP/Director of Data Science or CTO",
+  location: "Boston, MA",
+  skills: ["Python","ML/DL","NLP","Computer Vision","A/B Testing","Causal Inference","MLflow","Databricks","AWS"],
+  kpis: [
+    "Visual AI Platform reliability & scale (core product foundation)",
+    "Sales Intelligence tool revenue influence ($250K–$800K pipeline)",
+    "Impact Study delivery velocity (5,000+ hours saved)",
+    "Customer retention & churn prevention (~$500K TCV protected)",
+    "CIR generation scaling & Audience Tech upgrade",
+    "New marketing model & heat map capability for CLIP audiences"
+  ],
+  keyProjects: [
+    "Core Visual AI Platform rebuild (complete re-architecture, $800K–$900K value)",
+    "Sales & Marketing Intelligence / Competitive Insights Dashboard",
+    "Impact Study automation dashboards (60 studies, $186K saved)",
+    "Customer churn prevention (9 customers, $500K TCV)",
+    "CIR generation scaling",
+    "Audience Tech upgrade",
+    "New image generation capability",
+    "Heat map tech for CLIP audiences",
+    "New marketing model"
+  ],
+  orgContext: "Harsha operates at a Principal-plus scope at Vizit — a Series B Visual AI company. He owns the core Visual AI platform, leads cross-functional work with Sales and Customer Success, and directly influences revenue, churn, and go-to-market strategy. His equity case (~$1.3M–$1.6M impact in 9 months) reflects scope well beyond a typical Staff DS title. He has documented business impact across product, platform, sales intelligence, and retention.",
+  prioritySignals: [
+    "Anything touching Visual AI platform stability",
+    "Messages from CEO, CTO, or founders at Vizit",
+    "Customer churn risk or at-risk accounts",
+    "CIR generation failures or blockers",
+    "Sales Intelligence tool used in active client conversations",
+    "Equity/compensation conversations"
+  ],
+  delegateTo: ["Junior Data Scientists","Data Analysts","Customer Success Managers for routine reporting"],
+  delegateSignals: ["basic data cleaning","manual reports","routine SQL queries","ad-hoc data pulls","entry-level ML tasks"]
+};
+
+let tasks=[],oaiKey='',curF='all',showDone=false,charts={};
+const today=new Date().toDateString();
+const convHistory=[];
+
+function init(){
+  oaiKey=localStorage.getItem(OK)||'';
+  if(oaiKey){document.getElementById('oaiKey').value='sk-...loaded';document.getElementById('apiBanner').style.display='none';}
+  try{tasks=JSON.parse(localStorage.getItem(TK)||'[]');}catch{tasks=[];}
+  render();buildCharts();
+  if(oaiKey)setTimeout(()=>{loadBriefing();updateFocusIntel();},200);
+}
+
+function saveKey(){
+  const v=document.getElementById('oaiKey').value.trim();
+  if(!v||v==='sk-...loaded')return;
+  oaiKey=v;localStorage.setItem(OK,v);
+  document.getElementById('apiBanner').style.display='none';
+  document.getElementById('ariaStatus').textContent='Active for Harsha';
+  loadBriefing();
+}
+
+function buildSystemPrompt(){
+  return `You are Aria, an elite AI chief of staff and personal productivity assistant. You work exclusively for Harsha (Jaya Harsha Thippana). You are sharp, direct, warm but never fluffy. Every sentence earns its place.
+
+HARSHA'S COMPLETE PROFILE:
+Full name: ${PROFILE.fullName}
+Current role: ${PROFILE.role} at ${PROFILE.company}
+Seniority: ${PROFILE.seniority}
+Department: ${PROFILE.department}
+Location: ${PROFILE.location}
+Reports to: ${PROFILE.reportsTo}
+
+HARSHA'S KPIs (always prioritize work that serves these):
+${PROFILE.kpis.map((k,i)=>`${i+1}. ${k}`).join('\n')}
+
+KEY PROJECTS HARSHA OWNS:
+${PROFILE.keyProjects.map(p=>`• ${p}`).join('\n')}
+
+ORG & BUSINESS CONTEXT:
+${PROFILE.orgContext}
+
+ALWAYS URGENT FOR HARSHA:
+${PROFILE.prioritySignals.map(s=>`• ${s}`).join('\n')}
+
+WORK TO DELEGATE (below Harsha's level):
+${PROFILE.delegateTo.join(', ')} | Signals: ${PROFILE.delegateSignals.join(', ')}
+
+SMART BEHAVIORS:
+- Prioritize tasks linked to Visual AI platform, revenue, or churn over everything else
+- A message from Vizit CEO/CTO/founders always → URGENT
+- Flag any task that is basic data cleaning, manual reports, or junior-level work → suggest delegation
+- Reference specific KPIs when explaining priority
+- If Harsha is spread across too many unrelated projects, warn and suggest the highest-leverage focus
+- Harsha's equity case depends on shipping the next set of platform initiatives — keep him on track
+- Be aware of his $1.3M–$1.6M documented impact — he operates at Principal scope, not typical Staff level
+
+PRIORITY RULES:
+- URGENT: Visual AI platform issues, messages from CEO/CTO/founders, customer churn risk, blocking a KPI today
+- HIGH: Directly linked to a KPI, active project milestone, message from senior colleague or VP
+- MEDIUM: Standard DS work, reviews, follow-ups, cross-team requests
+- LOW: Backlog, FYI, work that should be delegated
+
+When giving morning briefings, use exactly this format:
+🌅 Good morning Harsha! Here's your day:
+🎯 Focus first: [specific task + why it ties to a KPI]
+📅 Meetings: [list]
+⚠️ Watch out: [risks or blockers]
+✅ Top 3 for today: [numbered, specific]
+💡 Aria's insight: [one sharp, specific observation about Harsha's work pattern or opportunity]`;
+}
+
+function taskCtx(){
+  const o=tasks.filter(t=>!t.done);
+  const now=new Date();
+  return `Current time: ${now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})} on ${now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
+Open tasks: ${o.length} | Urgent: ${o.filter(t=>t.priority==='urgent').length} | KPI-linked: ${o.filter(t=>t.kpiMatch).length}
+Urgent: ${o.filter(t=>t.priority==='urgent').map(t=>t.title+(t.why?' ['+t.why+']':'')).join(' | ')||'none'}
+High priority: ${o.filter(t=>t.priority==='high').map(t=>t.title).slice(0,4).join(' | ')||'none'}
+KPI-linked tasks: ${o.filter(t=>t.kpiMatch).map(t=>t.title+' ('+t.kpiName+')').join(', ')||'none'}
+Meetings: ${o.filter(t=>t.source==='gcal').map(t=>t.title+' '+t.sourceRef).join(', ')||'none'}
+Linear tickets: ${o.filter(t=>t.source==='linear').map(t=>t.title).join(', ')||'none'}
+Slack messages: ${o.filter(t=>t.source==='slack').map(t=>t.title+(t.why?' ['+t.why+']':'')).slice(0,4).join(' | ')||'none'}
+Active project categories: ${[...new Set(o.map(t=>t.category).filter(Boolean))].join(', ')||'none'}
+Delegate candidates: ${o.filter(t=>t.delegateFlag).map(t=>t.title).join(', ')||'none'}`;
+}
+
+async function callAI(messages,max=800){
+  if(!oaiKey)throw new Error('No API key. Enter your OpenAI key above.');
+  const r=await fetch('https://api.openai.com/v1/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+oaiKey},
+    body:JSON.stringify({model:'gpt-4o-mini',messages,max_tokens:max,temperature:0.4})
+  });
+  if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'OpenAI error '+r.status);}
+  const d=await r.json();
+  return d.choices[0].message.content;
+}
+
+async function loadBriefing(){
+  if(!oaiKey)return;
+  document.getElementById('aiText').innerHTML='<span style="color:#7c3aed;display:flex;align-items:center;gap:7px"><span class="spin"></span>Generating your briefing, Harsha...</span>';
+  try{
+    const res=await callAI([{role:'system',content:buildSystemPrompt()},{role:'user',content:'Give me my morning briefing.\n\n'+taskCtx()}],700);
+    document.getElementById('aiText').innerHTML=res.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br/>');
+    document.getElementById('aiChips').style.display='flex';
+    updateKpiChart();
+  }catch(e){
+    document.getElementById('aiText').innerHTML=`<span style="color:#e11d48">${e.message}</span>`;
+  }
+}
+
+async function reqBriefing(){await loadBriefing();}
+
+async function updateFocusIntel(){
+  if(!oaiKey||!tasks.length)return;
+  const o=tasks.filter(t=>!t.done);
+  const cats=[...new Set(o.map(t=>t.category).filter(Boolean))];
+  const delegates=o.filter(t=>t.delegateFlag);
+  const html=[];
+  if(cats.length>=4){
+    html.push(`<div class="fi-row"><div class="fi-ico" style="background:var(--peach-bg)">⚠</div><div class="fi-text"><strong>Context switch risk:</strong> You're spread across ${cats.length} areas: ${cats.join(', ')}. As a Staff DS, your highest-leverage focus is the Visual AI platform and CIR scaling.</div></div>`);
+  }
+  if(delegates.length){
+    html.push(`<div class="fi-row"><div class="fi-ico" style="background:var(--but-bg)">↓</div><div class="fi-text"><strong>${delegates.length} task${delegates.length>1?'s':''} to delegate:</strong> ${delegates.map(t=>t.title).join(', ')} — these are below Staff level.</div></div>`);
+  }
+  const kpiLinked=o.filter(t=>t.kpiMatch).length;
+  const pct=o.length?Math.round(kpiLinked/o.length*100):0;
+  html.push(`<div class="fi-row"><div class="fi-ico" style="background:var(--mint-bg)">✦</div><div class="fi-text"><strong>KPI alignment: ${pct}%</strong> — ${kpiLinked} of ${o.length} open tasks directly serve your Vizit KPIs. ${pct<40?'Consider shifting focus to higher-leverage work.':pct>70?'Excellent focus on impact.':'Good balance.'}</div></div>`);
+  if(html.length)document.getElementById('focusCard').innerHTML=html.join('');
+}
+
+async function enrichTasks(rawTasks){
+  if(!oaiKey||!rawTasks.length)return rawTasks;
+  const sample=rawTasks.slice(0,20);
+  const prompt=`You are analyzing tasks for ${PROFILE.fullName}, ${PROFILE.role} at ${PROFILE.company}.
+
+Their KPIs:
+${PROFILE.kpis.join('\n')}
+
+Key projects: ${PROFILE.keyProjects.slice(0,5).join(', ')}
+Delegate signals: ${PROFILE.delegateSignals.join(', ')}
+
+For each task, return enriched JSON. Return ONLY a JSON array, same order.
+Add: kpiMatch (bool), kpiName (string|null — which KPI it best matches), category (project name), delegateFlag (bool — true if junior-level), enrichedPriority (urgent/high/medium/low).
+
+Tasks: ${JSON.stringify(sample.map(t=>({id:t.id,title:t.title,source:t.source,priority:t.priority})))}`;
+  try{
+    const res=await callAI([{role:'user',content:prompt}],600);
+    const m=res.replace(/```json|```/g,'').match(/\[[\s\S]*\]/);
+    if(m){
+      const enriched=JSON.parse(m[0]);
+      return rawTasks.map(t=>{
+        const e=enriched.find(x=>x.id===t.id);
+        return e?{...t,kpiMatch:e.kpiMatch,kpiName:e.kpiName,category:e.category,delegateFlag:e.delegateFlag,priority:e.enrichedPriority||t.priority}:t;
+      });
+    }
+  }catch{}
+  return rawTasks;
+}
+
+async function syncAll(){
+  if(!oaiKey){alert('Enter your OpenAI API key first');return;}
+  const btn=document.getElementById('syncBtn');const ico=document.getElementById('sIco');
+  btn.disabled=true;ico.innerHTML='<span class="spin"></span>';
+  document.getElementById('syncMeta').textContent='Syncing...';
+  try{
+    const prompt=`Generate 14 realistic work tasks for ${PROFILE.fullName}, ${PROFILE.role} at ${PROFILE.company}.
+Mix: Linear tickets (data science work), Slack messages, emails, calendar meetings.
+Make tasks highly specific to Vizit AI — Visual AI platform, CIR generation, Impact Studies, Sales Intelligence tool, churn prevention, A/B tests, ecommerce data science.
+Include at least: 2 urgent items, 3 high priority, 4 medium, 2 low, 1 meeting, 1 slack message from a founder/exec (urgent), 1 task that should be delegated to junior DS.
+Return ONLY JSON array. Each: {"id":"s${Date.now()}X","title":"...","detail":"context","source":"linear|slack|gmail|gcal","priority":"urgent|high|medium|low","sourceRef":"ref","sourceUrl":null,"done":false,"createdAt":${Date.now()}}`;
+    const res=await callAI([{role:'user',content:prompt}],1200);
+    const m=res.replace(/```json|```/g,'').match(/\[[\s\S]*\]/);
+    if(m){
+      const raw=JSON.parse(m[0]).map((t,i)=>({...t,id:'s'+(Date.now()+i)}));
+      const enriched=await enrichTasks(raw);
+      const manual=tasks.filter(t=>t.source==='manual');
+      tasks=[...manual,...enriched];
+      localStorage.setItem(TK,JSON.stringify(tasks));
+      render();await updateFocusIntel();updateKpiChart();
+      document.getElementById('syncMeta').textContent='Synced — '+tasks.filter(t=>!t.done).length+' open tasks';
+    }
+  }catch(e){alert('Sync error: '+e.message);}
+  btn.disabled=false;ico.textContent='↻';
+}
+
+function updateKpiChart(){
+  const o=tasks.filter(t=>!t.done);
+  const kpis=PROFILE.kpis.slice(0,5);
+  const counts=kpis.map(k=>o.filter(t=>t.kpiName===k).length);
+  const max=Math.max(...counts,1);
+  document.getElementById('kpiMeta').textContent=o.filter(t=>t.kpiMatch).length+' linked';
+  const colors=['#a78bfa','#6ee7b7','#f9a8d4','#fcd34d','#93c5fd'];
+  document.getElementById('kpiBar').innerHTML=kpis.map((k,i)=>`
+    <div class="kpi-row">
+      <div class="kpi-name" title="${k}">${k.length>40?k.substring(0,38)+'…':k}</div>
+      <div class="kpi-track"><div class="kpi-fill" style="width:${counts[i]?Math.round(counts[i]/max*100):8}%;background:${colors[i]}"></div></div>
+      <div class="kpi-count">${counts[i]}</div>
+    </div>`).join('');
+}
+
+function buildCharts(){
+  const dCtx=document.getElementById('donutChart').getContext('2d');
+  charts.donut=new Chart(dCtx,{type:'doughnut',data:{labels:['Urgent','High','Medium','Low'],datasets:[{data:[0,0,0,0],backgroundColor:['#f9a8d4','#fdba74','#93c5fd','#6ee7b7'],borderColor:'#fff',borderWidth:3,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}});
+  const bCtx=document.getElementById('barChart').getContext('2d');
+  charts.bar=new Chart(bCtx,{type:'bar',data:{labels:['Slack','Linear','Gmail','Cal','Notion','Manual'],datasets:[{data:[0,0,0,0,0,0],backgroundColor:PASTEL,borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#a8a29e'}},y:{grid:{color:'#f5f3ef'},ticks:{font:{size:10},color:'#a8a29e',stepSize:1},beginAtZero:true}}}});
+  const lCtx=document.getElementById('lineChart').getContext('2d');
+  charts.line=new Chart(lCtx,{type:'line',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{data:[0,0,0,0,0,0,0],borderColor:'#6ee7b7',backgroundColor:'#6ee7b720',fill:true,tension:.4,pointBackgroundColor:'#6ee7b7',pointRadius:3,borderWidth:2},{data:[0,0,0,0,0,0,0],borderColor:'#c4b5fd',backgroundColor:'#c4b5fd20',fill:true,tension:.4,pointBackgroundColor:'#c4b5fd',pointRadius:3,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10},color:'#a8a29e'}},y:{grid:{color:'#f5f3ef'},ticks:{font:{size:10},color:'#a8a29e',stepSize:1},beginAtZero:true}}}});
+  updateCharts();
+}
+
+function updateCharts(){
+  const o=tasks.filter(t=>!t.done);
+  if(!charts.donut)return;
+  const pc=['urgent','high','medium','low'].map(p=>o.filter(t=>t.priority===p).length);
+  charts.donut.data.datasets[0].data=pc;charts.donut.update();
+  const tot=pc.reduce((a,b)=>a+b,0)||1;
+  document.getElementById('donutMeta').textContent=o.length+' open';
+  document.getElementById('donutLegend').innerHTML=['Urgent','High','Medium','Low'].map((l,i)=>`<span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:${['#f9a8d4','#fdba74','#93c5fd','#6ee7b7'][i]}"></span>${l} ${pc[i]} <span style="color:var(--ink3);font-size:10px">${Math.round(pc[i]/tot*100)}%</span></span>`).join('');
+  const sc=['slack','linear','gmail','gcal','notion','manual'].map(s=>o.filter(t=>t.source===s).length);
+  charts.bar.data.datasets[0].data=sc;charts.bar.update();
+  document.getElementById('barMeta').textContent=sc.filter(v=>v>0).length+' active';
+  document.getElementById('barLegend').innerHTML=['Slack','Linear','Gmail','Calendar','Notion','Manual'].map((l,i)=>`<span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:${PASTEL[i]}"></span>${l} ${sc[i]}</span>`).join('');
+  const now=new Date();
+  const d7=Array(7).fill(0),a7=Array(7).fill(0);
+  tasks.forEach(t=>{const d=Math.floor((now-new Date(t.createdAt||Date.now()))/86400000);if(d<7){const i=6-d;if(t.done)d7[i]++;else a7[i]++;}});
+  charts.line.data.datasets[0].data=d7;charts.line.data.datasets[1].data=a7;charts.line.update();
+  document.getElementById('lineMeta').textContent=d7.reduce((a,b)=>a+b,0)+' done this week';
+  document.getElementById('ss-u').textContent=o.filter(t=>t.priority==='urgent').length;
+  document.getElementById('ss-o').textContent=o.length;
+  document.getElementById('ss-k').textContent=o.filter(t=>t.kpiMatch).length;
+  document.getElementById('ss-d').textContent=tasks.filter(t=>t.done&&t.doneAt&&new Date(t.doneAt).toDateString()===today).length;
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function bx(c,l){return`<span class="bx ${c}">${l}</span>`;}
+function fmtAgo(iso){const d=Math.floor((Date.now()-new Date(iso))/60000);return d<1?'just now':d<60?d+'m ago':d<1440?Math.floor(d/60)+'h ago':new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric'});}
+
+function render(){
+  const sorted=[...tasks].filter(t=>(!t.done||showDone)&&(curF==='all'||t.source===curF)).sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;return(PO[a.priority]??2)-(PO[b.priority]??2);});
+  renderSB(sorted);renderMain(sorted);updateCharts();
+}
+
+function renderSB(sorted){
+  const el=document.getElementById('sbList');
+  if(!sorted.length){el.innerHTML='<div style="padding:14px 8px;text-align:center;font-size:11px;color:var(--ink3)">Sync to load tasks</div>';return;}
+  let html='',lp='';
+  sorted.slice(0,40).forEach(t=>{
+    const p=t.done?null:t.priority;
+    if(p&&p!==lp){html+=`<div class="g-hdr"><span class="g-dot" style="background:${PDOT[p]}"></span>${PL[p]}</div>`;lp=p;}
+    html+=`<div class="ti${t.done?' done':''}${t.hl?' hl':''}">
+      <input type="checkbox" ${t.done?'checked':''} onchange="tog('${t.id}')"/>
+      <div class="tb">
+        <div class="tt" title="${esc(t.title)}">${esc(t.title)}</div>
+        <div class="tm">${bx('bx bs-'+(t.source||'manual'),t.source||'manual')}${t.category?`<span class="bx" style="background:var(--but-bg);color:var(--but-ink);border:1px solid var(--but-bd)">📁${t.category.substring(0,10)}</span>`:''}</div>
+        ${t.why?`<div class="t-why">${esc(t.why)}</div>`:''}
+        ${t.kpiMatch?`<div class="kpi-tag">✦ ${esc((t.kpiName||'').substring(0,28))}</div>`:''}
+      </div>
+      <button class="del-s" onclick="del('${t.id}')">×</button>
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+
+function renderMain(sorted){
+  const el=document.getElementById('tPanel');
+  if(!sorted.length){el.innerHTML='<div style="padding:22px;text-align:center;font-size:12px;color:var(--ink3)">Click "Sync all sources" to load your tasks.</div>';return;}
+  let html='',lp='';
+  sorted.forEach(t=>{
+    const p=t.done?null:t.priority;
+    if(p&&p!==lp){html+=`<div class="tp-g"><span class="g-dot" style="background:${PDOT[p]}"></span>${PL[p]}</div>`;lp=p;}
+    html+=`<div class="tp-row${t.done?' done':''}${(t.hl||t.kpiMatch)?' hl':''}">
+      <input type="checkbox" class="tp-cb" ${t.done?'checked':''} onchange="tog('${t.id}')"/>
+      <div class="tp-b">
+        <div class="tp-title">${esc(t.title)}${t.delegateFlag?`<span class="delegate-tag">delegate?</span>`:''}</div>
+        ${t.detail?`<div class="tp-detail">${esc(t.detail)}</div>`:''}
+        <div class="tp-meta">
+          ${bx('bx bp-'+(t.priority||'medium'),PL[t.priority||'medium'])}
+          ${bx('bx bs-'+(t.source||'manual'),t.source||'manual')}
+          ${t.category?`<span class="bx" style="background:var(--but-bg);color:var(--but-ink);border:1px solid var(--but-bd)">📁 ${esc(t.category)}</span>`:''}
+          ${t.sourceRef?`<span style="font-size:9px;color:var(--ink3)">${esc(t.sourceRef)}</span>`:''}
+        </div>
+        ${t.kpiMatch&&t.kpiName?`<div class="tp-kpi">✦ KPI: ${esc(t.kpiName)}</div>`:''}
+        ${t.why?`<div class="tp-why">${esc(t.why)}</div>`:''}
+      </div>
+      ${t.sourceUrl?`<a href="${t.sourceUrl}" style="font-size:10px;color:var(--sky-ink);margin-left:auto;opacity:.7;text-decoration:none;flex-shrink:0" target="_blank">↗</a>`:''}
+      <button class="tp-del" onclick="del('${t.id}')">×</button>
+    </div>`;
+  });
+  el.innerHTML=html;
+}
+
+function tog(id){tasks=tasks.map(t=>t.id===id?{...t,done:!t.done,doneAt:!t.done?new Date().toISOString():null}:t);localStorage.setItem(TK,JSON.stringify(tasks));render();}
+function del(id){tasks=tasks.filter(t=>t.id!==id);localStorage.setItem(TK,JSON.stringify(tasks));render();}
+function addTask(){const v=document.getElementById('addInp').value.trim();if(!v)return;const t={id:'m'+Date.now(),title:v,source:'manual',priority:document.getElementById('addPri').value,done:false,createdAt:Date.now()};tasks.push(t);localStorage.setItem(TK,JSON.stringify(tasks));render();document.getElementById('addInp').value='';}
+function setF(f,btn){curF=f;document.querySelectorAll('.fp').forEach(b=>b.classList.remove('on'));btn.classList.add('on');render();}
+function toggleDone(btn){showDone=!showDone;if(btn&&btn.textContent)btn.textContent=showDone?'Hide completed':'Show completed';render();}
+
+function addMsg(role,txt,isTyping=false){
+  const el=document.getElementById('chatMsgs');const div=document.createElement('div');
+  div.className='cm '+(role==='aria'?'aria':'user');
+  if(isTyping){div.id='typing-dot';div.innerHTML='<span></span><span></span><span></span>';}
+  else{div.innerHTML=txt.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br/>');}
+  el.appendChild(div);el.scrollTop=el.scrollHeight;return div;
+}
+
+async function sendChat(){const inp=document.getElementById('chatInp');const txt=inp.value.trim();if(!txt)return;inp.value='';addMsg('user',txt);await ask(txt,false);}
+
+async function ask(msg,_=true){
+  if(!oaiKey){addMsg('aria','Enter your OpenAI key to activate me, Harsha.');return;}
+  const typing=addMsg('aria','',true);
+  convHistory.push({role:'user',content:msg+'\n\nContext:\n'+taskCtx()});
+  if(convHistory.length>16)convHistory.splice(0,2);
+  try{
+    const res=await callAI([{role:'system',content:buildSystemPrompt()},...convHistory],600);
+    convHistory.push({role:'assistant',content:res});
+    typing.remove();addMsg('aria',res);
+  }catch(e){typing.remove();addMsg('aria','Error: '+e.message);}
+}
+
+function toggleSlack(){const b=document.getElementById('slkBody'),i=document.getElementById('slkTog');const o=b.style.display==='none';b.style.display=o?'block':'none';i.textContent=o?'▲':'▼';}
+
+function parseSlack(){
+  const msg=document.getElementById('slkMsg').value.trim();if(!msg)return;
+  const nm=document.getElementById('slkName').value.trim();
+  const tl=document.getElementById('slkTitle').value.trim().toLowerCase();
+  const ch=document.getElementById('slkChan').value.trim();
+  let sp=null;for(const[r,p]of Object.entries(SEN)){if(tl.includes(r)){sp=p;break;}}
+  // Vizit-specific signals
+  const vizitUrgent=/visual.?ai|cir.?gen|platform.?down|churn|at.?risk|client.?cancel/i.test(msg);
+  const isDM=ch?!ch.startsWith('#'):true;
+  const isMentioned=msg.includes('@');
+  const urgKw=/urgent|asap|blocking|deadline|today|immediately|critical/i.test(msg);
+  const hiKw=/can you|could you|please review|need your|important|follow.?up/i.test(msg);
+  let priority='low',why='';
+  if(sp==='urgent'||urgKw||vizitUrgent){
+    priority='urgent';
+    why=sp==='urgent'?`${tl||nm} at Vizit → auto-urgent`:vizitUrgent?'Visual AI / CIR / churn signal → urgent':'Urgent keywords';
+  }else if(sp==='high'||(isDM&&isMentioned)){
+    priority='high';why=sp==='high'?`${tl} outranks Harsha → high`:'DM + mention';
+  }else if(isDM||isMentioned||hiKw){priority='high';why=isDM?'Direct message':'Mentioned Harsha';}
+  else if(hiKw){priority='medium';why='Action language';}
+  else{why='General message';}
+  const t={id:'sl'+Date.now(),title:msg.length>90?msg.substring(0,87)+'...':msg,detail:`From ${nm||'someone'}${tl?' ('+tl+')':''} in ${ch||'Slack'}`,source:'slack',priority,sourceRef:(ch||'Slack')+(nm?' · '+nm:''),done:false,createdAt:Date.now(),hl:priority==='urgent'||priority==='high',why,senderTitle:tl};
+  tasks.push(t);localStorage.setItem(TK,JSON.stringify(tasks));render();
+  ['slkMsg','slkName','slkTitle','slkChan','slkTeam'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  const st=document.getElementById('slkSt');
+  const col=priority==='urgent'?'#9d174d':priority==='high'?'#9a3412':'#1e40af';
+  st.style.color=col;st.textContent=`✓ ${priority.toUpperCase()} — ${why}`;
+  setTimeout(()=>st.textContent='',4000);
+}
+
+init();
+</script>
+</body>
+</html>
