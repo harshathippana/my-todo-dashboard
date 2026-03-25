@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>My Todo Dashboard</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f7f6f3;min-height:100vh;padding:20px}
+  :root{
+    --bg:#fff;--bg2:#f7f6f3;--bg3:#eeecea;
+    --text:#1a1a1a;--text2:#6b6b6b;--text3:#a0a0a0;
+    --border:#e3e3e0;--border2:#d0cfcc;
+    --urgent-bg:#fff0ee;--urgent-c:#c4391d;--urgent-b:#f5c4b3;
+    --high-bg:#fff8ec;--high-c:#8a5000;--high-b:#f5d08a;
+    --medium-bg:#eef4ff;--medium-c:#1a5faa;--medium-b:#b5ccf0;
+    --low-bg:#eef7ee;--low-c:#2e6e2e;--low-b:#a8d8a8;
+    --slack-bg:#f0eeff;--slack-c:#5246b5;
+    --linear-bg:#e6f6f0;--linear-c:#0a6650;
+    --gmail-bg:#fdecea;--gmail-c:#c0392b;
+    --gcal-bg:#e8f4fd;--gcal-c:#1565c0;
+    --notion-bg:#f0f0ee;--notion-c:#4a4a4a;
+    --manual-bg:#f5f5f5;--manual-c:#555;
+    --accent:#2383e2;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --bg:#1e1e1c;--bg2:#25241f;--bg3:#2e2d28;
+      --text:#e8e6e1;--text2:#9a9890;--text3:#6b6965;
+      --border:#38372f;--border2:#48473e;
+      --urgent-bg:#3a1a14;--urgent-c:#f09575;--urgent-b:#6a2010;
+      --high-bg:#3a2a08;--high-c:#f5c060;--high-b:#6a4a08;
+      --medium-bg:#0e1e3a;--medium-c:#7eb8f5;--medium-b:#1a3a6a;
+      --low-bg:#0e2a0e;--low-c:#7acc7a;--low-b:#1a4a1a;
+      --slack-bg:#1e1a3a;--slack-c:#a89cf0;
+      --linear-bg:#0a2a22;--linear-c:#5ac8a8;
+      --gmail-bg:#2a0e0a;--gmail-c:#f08070;
+      --gcal-bg:#0a1a2e;--gcal-c:#70b8f0;
+      --notion-bg:#1e1e1a;--notion-c:#c0bfba;
+      --manual-bg:#2a2a28;--manual-c:#a0a09a;
+      --accent:#4ea0f5;
+    }
+  }
+  h1{font-size:18px;font-weight:600;color:var(--text);letter-spacing:-0.3px}
+  .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+  .header-left{display:flex;align-items:center;gap:10px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px #22c55e30;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 3px #22c55e30}50%{box-shadow:0 0 0 6px #22c55e10}}
+  .last-sync{font-size:11px;color:var(--text3)}
+  .sync-btn{display:flex;align-items:center;gap:6px;padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer;background:var(--bg);border:1px solid var(--border2);border-radius:8px;color:var(--text);transition:all .15s}
+  .sync-btn:hover{background:var(--bg3);border-color:var(--accent);color:var(--accent)}
+  .sync-btn:disabled{opacity:.5;cursor:not-allowed}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+  .stat{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+  .stat-label{font-size:11px;color:var(--text2);margin-bottom:2px}
+  .stat-val{font-size:20px;font-weight:600;color:var(--text)}
+  .filters{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+  .filter-btn{padding:4px 10px;font-size:11px;font-weight:500;cursor:pointer;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--text2);transition:all .1s}
+  .filter-btn.active{background:var(--bg3);border-color:var(--border2);color:var(--text)}
+  .show-done{margin-left:auto;font-size:11px;color:var(--text3);cursor:pointer;background:none;border:none;padding:4px 8px}
+  .show-done:hover{color:var(--text2)}
+  .task-list{background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px}
+  .task-item{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);transition:background .1s;position:relative}
+  .task-item:last-child{border-bottom:none}
+  .task-item:hover{background:var(--bg2)}
+  .task-item.done{opacity:.45}
+  .task-cb{width:15px;height:15px;margin-top:2px;cursor:pointer;accent-color:var(--accent);flex-shrink:0}
+  .task-body{flex:1;min-width:0}
+  .task-title{font-size:13px;font-weight:500;color:var(--text);line-height:1.4}
+  .task-item.done .task-title{text-decoration:line-through}
+  .task-detail{font-size:11px;color:var(--text2);margin-top:2px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .task-meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:5px}
+  .badge{font-size:10px;font-weight:500;padding:2px 7px;border-radius:5px;border:1px solid transparent;white-space:nowrap}
+  .del-btn{opacity:0;background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;line-height:1;padding:0 2px;flex-shrink:0;margin-top:-1px;transition:opacity .15s}
+  .task-item:hover .del-btn{opacity:1}
+  .empty{padding:32px;text-align:center;color:var(--text3);font-size:13px}
+  .add-row{display:flex;gap:8px;align-items:center}
+  .add-input{flex:1;padding:8px 11px;font-size:13px;border:1px solid var(--border2);border-radius:8px;background:var(--bg);color:var(--text);outline:none}
+  .add-input:focus{border-color:var(--accent)}
+  .add-select{padding:8px 10px;font-size:12px;border:1px solid var(--border2);border-radius:8px;background:var(--bg);color:var(--text);cursor:pointer;outline:none}
+  .add-btn{padding:8px 14px;font-size:12px;font-weight:500;cursor:pointer;background:var(--bg);border:1px solid var(--border2);border-radius:8px;color:var(--text);transition:all .1s}
+  .add-btn:hover{background:var(--bg3);border-color:var(--accent);color:var(--accent)}
+  .add-btn:disabled{opacity:.4;cursor:not-allowed}
+  .error-bar{background:var(--urgent-bg);border:1px solid var(--urgent-b);color:var(--urgent-c);border-radius:8px;padding:9px 12px;font-size:12px;margin-bottom:12px;line-height:1.5}
+  .section-head{font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--text3);padding:8px 14px 4px;background:var(--bg2);border-bottom:1px solid var(--border)}
+  .spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .setup-banner{background:var(--gcal-bg);border:1px solid var(--medium-b);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--gcal-c);line-height:1.6}
+  .setup-banner strong{display:block;font-weight:600;margin-bottom:3px;font-size:13px}
+  .setup-banner code{background:rgba(0,0,0,0.08);padding:1px 5px;border-radius:4px;font-family:monospace;font-size:11px}
+</style>
+</head>
+<body>
+
+<div class="setup-banner" id="setupBanner">
+  <strong>⚙️ First-time setup required</strong>
+  To pull from Gmail &amp; Google Calendar, paste your <strong>Google Apps Script Web App URL</strong> below — see the setup guide for how to create it (takes ~3 minutes). Leave blank to use Linear + Notion only.
+  <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+    <input id="gasUrl" placeholder="https://script.google.com/macros/s/YOUR_ID/exec" style="flex:1;padding:6px 10px;font-size:11px;border:1px solid var(--border2);border-radius:6px;background:var(--bg);color:var(--text);outline:none"/>
+    <button onclick="saveGasUrl()" style="padding:6px 12px;font-size:11px;cursor:pointer;border:1px solid var(--border2);border-radius:6px;background:var(--bg);color:var(--text)">Save</button>
+    <button onclick="document.getElementById('setupBanner').style.display='none'" style="padding:6px 8px;font-size:11px;cursor:pointer;border:none;background:none;color:var(--text3)">✕</button>
+  </div>
+</div>
+
+<div class="header">
+  <div class="header-left">
+    <div class="dot"></div>
+    <h1>My Todo Dashboard</h1>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span class="last-sync" id="lastSync">Never synced</span>
+    <button class="sync-btn" id="syncBtn" onclick="syncAll()">
+      <span>↻</span> Sync all sources
+    </button>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-label">Open tasks</div><div class="stat-val" id="sTotal">0</div></div>
+  <div class="stat"><div class="stat-label">Urgent</div><div class="stat-val" id="sUrgent">0</div></div>
+  <div class="stat"><div class="stat-label">Meetings today</div><div class="stat-val" id="sMeetings">0</div></div>
+  <div class="stat"><div class="stat-label">Completed</div><div class="stat-val" id="sDone">0</div></div>
+</div>
+
+<div id="errorBar" class="error-bar" style="display:none"></div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+  <button class="filter-btn" onclick="setFilter('gmail',this)">Gmail</button>
+  <button class="filter-btn" onclick="setFilter('gcal',this)">Calendar</button>
+  <button class="filter-btn" onclick="setFilter('linear',this)">Linear</button>
+  <button class="filter-btn" onclick="setFilter('notion',this)">Notion</button>
+  <button class="filter-btn" onclick="setFilter('manual',this)">Manual</button>
+  <button class="show-done" onclick="toggleDone(this)">Show completed</button>
+</div>
+
+<div class="task-list" id="taskList"></div>
+
+<div class="add-row">
+  <input class="add-input" id="addInput" placeholder="Add a task manually..." onkeydown="if(event.key==='Enter')addManual()"/>
+  <select class="add-select" id="addPri">
+    <option value="urgent">Urgent</option>
+    <option value="high">High</option>
+    <option value="medium" selected>Medium</option>
+    <option value="low">Low</option>
+  </select>
+  <button class="add-btn" onclick="addManual()">+ Add</button>
+</div>
+
+<script>
+const TASKS_KEY='td_tasks_v2', META_KEY='td_meta_v2', GAS_KEY='td_gas_url';
+const PRI_ORDER={urgent:0,high:1,medium:2,low:3};
+const PRI_STYLE={
+  urgent:{bg:'var(--urgent-bg)',color:'var(--urgent-c)',border:'var(--urgent-b)',label:'Urgent'},
+  high:{bg:'var(--high-bg)',color:'var(--high-c)',border:'var(--high-b)',label:'High'},
+  medium:{bg:'var(--medium-bg)',color:'var(--medium-c)',border:'var(--medium-b)',label:'Medium'},
+  low:{bg:'var(--low-bg)',color:'var(--low-c)',border:'var(--low-b)',label:'Low'},
+};
+const SRC_STYLE={
+  gmail:{bg:'var(--gmail-bg)',color:'var(--gmail-c)',label:'Gmail'},
+  gcal:{bg:'var(--gcal-bg)',color:'var(--gcal-c)',label:'Calendar'},
+  linear:{bg:'var(--linear-bg)',color:'var(--linear-c)',label:'Linear'},
+  notion:{bg:'var(--notion-bg)',color:'var(--notion-c)',label:'Notion'},
+  manual:{bg:'var(--manual-bg)',color:'var(--manual-c)',label:'Manual'},
+  slack:{bg:'var(--slack-bg)',color:'var(--slack-c)',label:'Slack'},
+};
+
+let tasks=[], meta={lastSync:null}, filter='all', showDone=false, gasUrl='';
+
+function load(){
+  try{tasks=JSON.parse(localStorage.getItem(TASKS_KEY)||'[]')}catch{tasks=[]}
+  try{meta=JSON.parse(localStorage.getItem(META_KEY)||'{}')}catch{meta={}}
+  gasUrl=localStorage.getItem(GAS_KEY)||'';
+  if(gasUrl){
+    document.getElementById('gasUrl').value=gasUrl;
+    document.getElementById('setupBanner').style.display='none';
+  }
+  render();
+}
+
+function save(){
+  localStorage.setItem(TASKS_KEY,JSON.stringify(tasks));
+  localStorage.setItem(META_KEY,JSON.stringify(meta));
+}
+
+function saveGasUrl(){
+  gasUrl=document.getElementById('gasUrl').value.trim();
+  localStorage.setItem(GAS_KEY,gasUrl);
+  document.getElementById('setupBanner').style.display='none';
+}
+
+function setFilter(f,btn){
+  filter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function toggleDone(btn){
+  showDone=!showDone;
+  btn.textContent=showDone?'Hide completed':'Show completed';
+  render();
+}
+
+function badge(style,text){
+  return `<span class="badge" style="background:${style.bg};color:${style.color};border-color:${style.border||style.color+'44'}">${text}</span>`;
+}
+
+function render(){
+  const sorted=[...tasks]
+    .filter(t=>!t.done||showDone)
+    .filter(t=>filter==='all'||t.source===filter)
+    .sort((a,b)=>{
+      if(a.done!==b.done)return a.done?1:-1;
+      return (PRI_ORDER[a.priority]??2)-(PRI_ORDER[b.priority]??2);
+    });
+
+  const open=tasks.filter(t=>!t.done);
+  document.getElementById('sTotal').textContent=open.length;
+  document.getElementById('sUrgent').textContent=open.filter(t=>t.priority==='urgent').length;
+  document.getElementById('sMeetings').textContent=open.filter(t=>t.source==='gcal').length;
+  document.getElementById('sDone').textContent=tasks.filter(t=>t.done).length;
+  document.getElementById('lastSync').textContent=meta.lastSync?'Synced '+fmtDate(meta.lastSync):'Never synced';
+
+  const list=document.getElementById('taskList');
+  if(!sorted.length){
+    list.innerHTML=`<div class="empty">${tasks.length===0?'No tasks yet — click "Sync all sources" to get started.':'No tasks match this filter.'}</div>`;
+    return;
+  }
+
+  let html='';
+  let lastPri='';
+  sorted.forEach((t,i)=>{
+    const p=t.done?'done':t.priority;
+    if(!t.done && p!==lastPri){
+      const pStyle=PRI_STYLE[p]||PRI_STYLE.medium;
+      html+=`<div class="section-head">${pStyle.label}</div>`;
+      lastPri=p;
+    }
+    const src=SRC_STYLE[t.source]||SRC_STYLE.manual;
+    html+=`<div class="task-item${t.done?' done':''}" id="ti-${t.id}">
+      <input type="checkbox" class="task-cb" ${t.done?'checked':''} onchange="toggleTask('${t.id}')"/>
+      <div class="task-body">
+        <div class="task-title">${esc(t.title)}</div>
+        ${t.detail?`<div class="task-detail">${esc(t.detail)}</div>`:''}
+        <div class="task-meta">
+          ${!t.done?badge(PRI_STYLE[t.priority]||PRI_STYLE.medium,(PRI_STYLE[t.priority]||PRI_STYLE.medium).label):''}
+          ${badge(src,src.label)}
+          ${t.sourceRef?`<span style="font-size:10px;color:var(--text3)">${esc(t.sourceRef)}</span>`:''}
+          ${t.sourceUrl?`<a href="${t.sourceUrl}" style="font-size:10px;color:var(--accent)" target="_blank">Open ↗</a>`:''}
+        </div>
+      </div>
+      <button class="del-btn" onclick="deleteTask('${t.id}')">×</button>
+    </div>`;
+  });
+  list.innerHTML=html;
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function toggleTask(id){
+  tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);
+  save();render();
+}
+function deleteTask(id){
+  tasks=tasks.filter(t=>t.id!==id);
+  save();render();
+}
+function addManual(){
+  const v=document.getElementById('addInput').value.trim();
+  if(!v)return;
+  tasks.push({id:'m'+Date.now(),title:v,detail:'',source:'manual',priority:document.getElementById('addPri').value,done:false,createdAt:Date.now()});
+  document.getElementById('addInput').value='';
+  save();render();
+}
+
+function showErr(msg){
+  const el=document.getElementById('errorBar');
+  el.textContent=msg;el.style.display='block';
+  setTimeout(()=>el.style.display='none',8000);
+}
+
+function fmtDate(iso){
+  const d=new Date(iso);
+  const now=new Date();
+  const diff=Math.floor((now-d)/60000);
+  if(diff<1)return'just now';
+  if(diff<60)return diff+'m ago';
+  if(diff<1440)return Math.floor(diff/60)+'h ago';
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+async function callClaude(systemPrompt,userMsg,mcpServers){
+  const body={
+    model:'claude-sonnet-4-20250514',
+    max_tokens:4000,
+    system:systemPrompt,
+    messages:[{role:'user',content:userMsg}],
+  };
+  if(mcpServers&&mcpServers.length)body.mcp_servers=mcpServers;
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+  });
+  const d=await r.json();
+  let text='';
+  for(const b of d.content||[]){
+    if(b.type==='text')text+=b.text;
+    if(b.type==='mcp_tool_result')text+=(b.content?.[0]?.text||'');
+  }
+  const m=text.match(/\[[\s\S]*\]/);
+  if(!m)throw new Error('No JSON found in response');
+  return JSON.parse(m[0]);
+}
+
+async function syncAll(){
+  const btn=document.getElementById('syncBtn');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span> Syncing...';
+  document.getElementById('errorBar').style.display='none';
+
+  const sys=`You are a task extraction AI. Use your MCP tools to fetch data, then return ONLY a JSON array. No markdown, no explanation.
+Each task:
+{
+  "title": "short clear title",
+  "detail": "1-2 sentence context",
+  "source": "linear"|"notion"|"gmail"|"gcal"|"slack",
+  "priority": "urgent"|"high"|"medium"|"low",
+  "sourceRef": "ticket ID / channel / calendar event name",
+  "sourceUrl": "url or null"
+}
+Priority: urgent=blocking/due today, high=assigned/in-progress, medium=standard, low=backlog/informational.
+For Google Calendar: each meeting today or tomorrow = one task, source="gcal", priority based on urgency.
+For Gmail: extract action items from recent unread emails, source="gmail".
+For Linear: all open tickets assigned to me.
+For Notion: any tasks/action items assigned to me or flagged.`;
+
+  try{
+    // Fetch Google data via Apps Script bridge if configured
+    let googleTasks=[];
+    if(gasUrl){
+      try{
+        const gr=await fetch(gasUrl+'?action=all');
+        const gd=await gr.json();
+        googleTasks=gd.tasks||[];
+      }catch(e){
+        showErr('Google bridge error: '+e.message+'. Check your Apps Script URL.');
+      }
+    }
+
+    // Fetch Linear + Notion via Claude MCP
+    let aiTasks=[];
+    try{
+      aiTasks=await callClaude(sys,
+        'Fetch all my open Linear tickets and any Notion tasks assigned to me. Return only JSON array.',
+        [
+          {type:'url',url:'https://mcp.linear.app/mcp',name:'linear'},
+          {type:'url',url:'https://mcp.notion.com/mcp',name:'notion'},
+        ]
+      );
+    }catch(e){
+      showErr('AI sync warning: '+e.message);
+    }
+
+    const now=Date.now();
+    const fresh=[...googleTasks,...aiTasks].map((t,i)=>({
+      id:'s'+now+i,
+      title:t.title||'Untitled',
+      detail:t.detail||'',
+      source:t.source||'manual',
+      priority:t.priority||'medium',
+      sourceRef:t.sourceRef||'',
+      sourceUrl:t.sourceUrl||null,
+      done:false,
+      createdAt:now
+    }));
+
+    const manual=tasks.filter(t=>t.source==='manual');
+    tasks=[...manual,...fresh];
+    meta.lastSync=new Date().toISOString();
+    save();render();
+  }catch(e){
+    showErr('Sync failed: '+e.message);
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML='<span>↻</span> Sync all sources';
+  }
+}
+
+// Auto-sync every 15 minutes
+setInterval(syncAll,15*60*1000);
+load();
+</script>
+</body>
+</html>
